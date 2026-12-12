@@ -1,51 +1,30 @@
-# PROJECT_CONTEXT — Guia de Diagnóstico TEEP
+# Project Context — Guia de Diagnóstico Industrial
 
-## Baseline
+## Objetivo
 
-- Build declarado em `index.html`: `20261111-opening-r11`.
-- Versão do Service Worker: `teep-v2026-11-11-r5`.
-- Fonte recebida: pasta `facchini-guia-de-diagnostico` do Google Drive.
-- Repositório: `pedrodenadai29/guia-de-diagnostico`.
-
-## Finalidade e escopo
-
-PWA de consulta de orientações de diagnóstico para problemas relacionados ao TEEP no ambiente fabril. O catálogo embarcado contém 27 diagnósticos em 8 famílias. A experiência prioriza tablets e dispositivos móveis utilizados no local da atividade.
+Progressive Web App (PWA) de demonstração para consulta de orientações genéricas de diagnóstico e solução de problemas em ambientes industriais.
 
 ## Arquitetura
 
 - `index.html`: ponto de entrada, metadados PWA e carregamento dos recursos.
 - `style.css`: apresentação, responsividade e temas.
-- `script.js`: catálogo, filtros, busca avançada, ranking de resultados, reconhecimento de voz e interações.
-- `sw.js`: instalação/ativação, cache do app shell, cache de runtime, limpeza de caches e atualização controlada.
+- `script.js`: catálogo sintético, filtros, busca, ranking, reconhecimento de voz e interações.
+- `sw.js`: instalação, ativação, cache do app shell e atualização controlada.
 - `manifest.json`: metadados de instalação.
-- `lucide.min.js`: biblioteca de ícones armazenada localmente.
+- `lucide.min.js`: biblioteca de ícones local.
 
-## Fluxo principal
+## Dados
 
-1. O navegador carrega o app shell.
-2. O frontend disponibiliza os diagnósticos agrupados por família.
-3. A busca interpreta fragmentos e sinônimos e classifica os resultados.
-4. O usuário abre o diagnóstico e consulta as orientações.
-5. O Service Worker mantém recursos estáticos e requisições GET elegíveis no cache, conforme suas regras.
+O catálogo público contém oito exemplos sintéticos, um por família de diagnóstico. Nenhum nome de sistema, ativo, máquina, unidade, rede, chamado, colaborador ou procedimento interno é publicado.
 
-## Estado e persistência
+## Limites
 
-O conteúdo principal dos diagnósticos está embarcado no JavaScript. O Service Worker utiliza Cache API para recursos; isso não equivale a um banco transacional nem a uma persistência centralizada de cadastros.
+- Não há backend ou banco de dados dedicado.
+- O cache local não sincroniza conteúdo entre dispositivos.
+- O reconhecimento de voz depende do suporte e das permissões do navegador.
+- O funcionamento offline depende dos recursos previamente armazenados e das regras do Service Worker.
+- As orientações são exemplos e não substituem procedimentos oficiais ou avaliação técnica.
 
-## Dependências e ambiente
+## Segurança
 
-- Navegador moderno com suporte a Service Worker.
-- Contexto `localhost` ou HTTPS para instalação PWA e Service Worker.
-- Reconhecimento de voz condicionado ao suporte e às permissões do navegador.
-- Inicializador Windows fornecido na raiz.
-
-## Limites conhecidos
-
-- Não foi identificado backend dedicado nesta baseline.
-- Alterações no catálogo exigem atualização do código e dos artefatos de versão/cache.
-- Cache local não sincroniza conteúdo entre dispositivos.
-- Não afirmar funcionamento offline irrestrito: a disponibilidade depende dos recursos previamente armazenados e das regras do Service Worker.
-
-## Segurança e dados
-
-O repositório não deve receber credenciais, dados pessoais, logs operacionais ou conteúdo confidencial não necessário ao funcionamento do catálogo. As orientações não substituem procedimentos de segurança, manutenção ou autorização operacional.
+Não inclua credenciais, SSIDs, endereços de rede, códigos de máquinas, ordens de produção, chamados corporativos ou dados pessoais no catálogo público.

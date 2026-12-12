@@ -1,14 +1,14 @@
 'use strict';
 
 /* ═══════════════════════════════════════════════════════════════
-SERVICE WORKER — GUIA DE DIAGNÓSTICO TEEP
+SERVICE WORKER — GUIA DE DIAGNÓSTICO INDUSTRIAL
 Compatível com:
 - hardRefreshApp() no script.js
 - mensagens SKIP_WAITING e CLEAR_ALL_CACHES
 - retorno CACHES_CLEARED para recarga controlada
 ═══════════════════════════════════════════════════════════════ */
 
-const SW_VERSION = 'teep-v2026-11-11-r5';
+const SW_VERSION = 'guia-v1';
 const STATIC_CACHE = `${SW_VERSION}-static`;
 const RUNTIME_CACHE = `${SW_VERSION}-runtime`;
 
@@ -52,7 +52,7 @@ function isAssetRequest(request) {
 
 async function clearAllCaches() {
   const keys = await caches.keys();
-  await Promise.all(keys.filter((key) => key.startsWith('teep-v')).map((key) => caches.delete(key)));
+  await Promise.all(keys.filter((key) => key.startsWith('guia-v')).map((key) => caches.delete(key)));
 }
 
 async function notifyClients(message) {
@@ -89,7 +89,7 @@ self.addEventListener('activate', (event) => {
 
       await Promise.all(
         keys
-          .filter((key) => key.startsWith('teep-v') && key !== STATIC_CACHE && key !== RUNTIME_CACHE)
+          .filter((key) => key.startsWith('guia-v') && key !== STATIC_CACHE && key !== RUNTIME_CACHE)
           .map((key) => caches.delete(key))
       );
 

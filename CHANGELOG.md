@@ -1,12 +1,9 @@
-# CHANGELOG — Guia de Diagnóstico TEEP
+# Changelog — Guia de Diagnóstico Industrial
 
-## 2026-12-12 — Importação da baseline para o GitHub
+## Publicação de portfólio
 
-- Importados os arquivos de aplicação e recursos da pasta atual do Google Drive.
-- Registradas as versões encontradas: build `20261111-opening-r11` e Service Worker `teep-v2026-11-11-r5`.
-- Criados README, PROJECT_CONTEXT e .gitignore para documentar a baseline.
-- Nenhuma regra de diagnóstico ou funcionalidade do código foi alterada nesta importação.
-
-## Histórico anterior
-
-A pasta de origem não continha um CHANGELOG próprio. Não foram inventadas entradas históricas.
+- Aplicação PWA mantida com navegação por famílias, busca, filtros e reconhecimento de voz.
+- Catálogo original substituído por oito exemplos sintéticos genéricos.
+- Removidos nomes de sistemas internos, códigos de ativos, referências de chamados, contatos pessoais e identidade visual corporativa.
+- Inicializador alterado para executar somente em `127.0.0.1`.
+- Metadados PWA e cache atualizados para a versão pública.
