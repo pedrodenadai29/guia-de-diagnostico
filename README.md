@@ -1,6 +1,6 @@
 # Guia de Diagnóstico TEEP
 
-**Classificação:** aplicação interna · **Baseline:** `20261111-opening-r11` · **Branch principal:** `main`
+**Classificação:** aplicação interna · **Visibilidade recomendada:** privada · **Baseline:** `20261111-opening-r11` · **Branch principal:** `main`
 
 ## Visão geral
 
