@@ -1,0 +1,1497 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-theme="light" class="is-loading">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="app-build" content="20261111-opening-r11" />
+  <meta name="description" content="Guia de Diagnóstico Teep — orientações práticas para resolver problemas no chão de fábrica" />
+  <title>Guia de Diagnóstico Teep</title>
+
+  <!-- PWA -->
+  <link rel="manifest" href="./manifest.json?v=20261111-gmail-r5" />
+  <meta name="theme-color" content="#0f1117" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-touch-fullscreen" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="Guia de Diagnóstico Teep" />
+
+  <!-- Ícone da aba do navegador: F corporativo original aprovado em 10/11/2026. -->
+  <link rel="icon" type="image/x-icon" href="./favicon.ico?v=20261111-browser-only-r7" />
+  <link rel="shortcut icon" type="image/x-icon" href="./favicon.ico?v=20261111-browser-only-r7" />
+  <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=20261111-gmail-r5" />
+
+
+  <!-- Primeira pintura: somente a abertura. A interface completa usa o CSS local. -->
+  <style id="teep-critical-opening">
+/* GUIA DE DIAGNOSTICO TEEP / OPENING R11
+   Abertura refinada: grade clara com maior destaque, sem borrão vermelho,
+   anel limpo, tipografia sem moldura e sem retângulo nas bordas. */
+html,body {margin:0;min-height:100%;}
+html.is-loading {overflow:hidden;}
+#opening-screen {
+  --op-red:#E91837;
+  --op-hot:#FF304E;
+  --op-ink:#1C1B26;
+  --op-ink-soft:#343243;
+  --op-muted:#6B6A75;
+  position:fixed;inset:0;z-index:9999;
+  display:grid;place-items:center;
+  overflow:hidden;isolation:isolate;
+  background:linear-gradient(180deg,#FAF8F4 0%,#F2F1ED 46%,#ECEBE7 100%);
+  color:var(--op-ink);
+  font-family:'Satoshi',Inter,system-ui,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;
+  opacity:1;transform:translateZ(0);
+  transition:opacity .58s cubic-bezier(.2,.65,.2,1),transform .58s cubic-bezier(.2,.65,.2,1);
+}
+#opening-screen.is-leaving {opacity:0;transform:scale(1.02);pointer-events:none;}
+#opening-screen.is-gone {display:none;}
+#opening-screen *,#opening-screen *::before,#opening-screen *::after {box-sizing:border-box;}
+#opening-screen::before {
+  content:"";position:absolute;inset:0;z-index:-3;
+  background:
+    linear-gradient(180deg,rgba(255,255,255,.38),rgba(255,255,255,.08) 28%,rgba(255,255,255,0) 68%),
+    radial-gradient(circle at 50% 20%,rgba(255,255,255,.62),rgba(255,255,255,0) 42%);
+}
+#opening-screen::after {
+  content:"";position:absolute;inset:0;z-index:4;pointer-events:none;
+  box-shadow:inset 0 0 9vw rgba(110,108,118,.08);
+  background:linear-gradient(180deg,rgba(255,255,255,.10),transparent 24%,transparent 78%,rgba(228,226,221,.22));
+}
+#opening-screen .opening-grid {
+  position:absolute;z-index:-2;inset:-48px;
+  background-image:
+    linear-gradient(rgba(65,132,141,.22) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(65,132,141,.22) 1px,transparent 1px);
+  background-size:60px 60px;
+  opacity:.88;
+  animation:op-grid-arrive .7s ease-out both,op-grid-drift 2.7s linear .65s infinite;
+  pointer-events:none;
+}
+#opening-screen .opening-grid-floor {
+  position:absolute;z-index:-1;
+  inset:50% -36% -34%;
+  background-image:
+    linear-gradient(rgba(225,40,66,.15) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(225,40,66,.13) 1px,transparent 1px);
+  background-size:72px 72px;
+  transform:perspective(950px) rotateX(67deg) scale(1.18);
+  transform-origin:50% 100%;
+  opacity:.5;
+  -webkit-mask-image:linear-gradient(180deg,transparent,black 35%,black 72%,transparent);
+  mask-image:linear-gradient(180deg,transparent,black 35%,black 72%,transparent);
+  animation:op-floor-drift 2.35s linear infinite;
+  pointer-events:none;
+}
+#opening-screen .opening-beam {
+  position:absolute;z-index:0;top:-22%;left:0;width:24%;height:145%;
+  background:linear-gradient(90deg,transparent,rgba(247,34,66,.02) 18%,rgba(247,34,66,.12) 49%,transparent 83%);
+  transform:translate3d(-145vw,0,0) skew(-17deg);
+  mix-blend-mode:multiply;pointer-events:none;
+  animation:op-scan-pass 2.1s cubic-bezier(.22,.65,.4,.95) .35s both;
+}
+#opening-screen .opening-canvas {
+  position:absolute;z-index:0;inset:0;width:100%;height:100%;
+  opacity:.66;pointer-events:none;
+}
+#opening-screen .opening-stage {
+  position:relative;z-index:3;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  width:min(92vw,900px);max-height:94dvh;
+  padding:clamp(18px,3vw,34px) 16px;
+  text-align:center;
+}
+#opening-screen .opening-overline {
+  display:flex;align-items:center;justify-content:center;gap:14px;
+  font-size:clamp(11px,1vw,13px);font-weight:850;color:#595764;
+  letter-spacing:.30em;text-transform:uppercase;
+  opacity:0;animation:op-reveal-up .66s cubic-bezier(.2,.8,.2,1) .22s both;
+}
+#opening-screen .opening-overline::before,#opening-screen .opening-overline::after {
+  content:"";display:block;width:clamp(34px,4.5vw,56px);height:1px;
+  background:linear-gradient(90deg,transparent,rgba(224,30,58,.54));
+}
+#opening-screen .opening-overline::after {transform:rotate(180deg);}
+#opening-screen .opening-mark {
+  width:clamp(225px,25vw,306px);height:clamp(225px,25vw,306px);
+  position:relative;flex:none;margin:clamp(4px,.9vh,12px) 0 0;
+  display:grid;place-items:center;
+  opacity:0;animation:op-mark-arrive .95s cubic-bezier(.17,.83,.2,1.03) .18s both;
+}
+#opening-screen .opening-mark::before {
+  content:"";position:absolute;inset:12%;border-radius:50%;
+  background:radial-gradient(circle,rgba(252,32,62,.08),rgba(252,14,49,.018) 46%,transparent 72%);
+  animation:op-halo-pulse 2.4s ease-in-out .8s infinite alternate;
+}
+#opening-screen .opening-mark::after {
+  content:"";position:absolute;inset:29%;border-radius:50%;
+  box-shadow:0 0 58px 16px rgba(245,14,50,.09);pointer-events:none;
+}
+#opening-screen .opening-orbit-svg {position:absolute;width:100%;height:100%;overflow:visible;}
+#opening-screen .opening-orbit-svg .op-track {stroke:#DA7584;stroke-width:1.05;stroke-opacity:.58;fill:none;}
+#opening-screen .opening-orbit-svg .op-track-inner {stroke:#D68A96;stroke-width:.8;stroke-opacity:.36;fill:none;}
+#opening-screen .opening-orbit-svg .op-dash {
+  fill:none;stroke:#D43A53;stroke-width:1.55;stroke-opacity:.66;
+  stroke-dasharray:2.5 18;transform-origin:160px 160px;
+  animation:op-orbit-rotate 11s linear infinite;
+}
+#opening-screen .opening-orbit-svg .op-arc {
+  fill:none;stroke:#F22545;stroke-width:2.7;stroke-linecap:round;
+  stroke-dasharray:106 1000;transform-origin:160px 160px;
+  filter:drop-shadow(0 0 4px rgba(255,32,72,.34));
+  animation:op-orbit-rotate 4.1s linear infinite;
+}
+#opening-screen .opening-orbit-svg .op-arc-alt {
+  fill:none;stroke:#C62942;stroke-width:1.5;stroke-linecap:round;
+  stroke-dasharray:58 900;transform-origin:160px 160px;
+  animation:op-orbit-rotate-reverse 6.8s linear infinite;
+}
+#opening-screen .opening-orbit-svg .op-axis {display:none;}
+#opening-screen .opening-mark-face {
+  position:relative;width:52%;aspect-ratio:1;z-index:1;
+  display:grid;place-items:center;
+  background:linear-gradient(146deg,#2B2630,#15161F);
+  border:1px solid rgba(248,34,62,.50);
+  clip-path:polygon(12% 0,88% 0,100% 12%,100% 88%,88% 100%,12% 100%,0 88%,0 12%);
+  box-shadow:0 0 0 8px rgba(255,32,62,.03),inset 0 0 36px rgba(255,31,60,.08);
+  overflow:hidden;
+}
+#opening-screen .opening-mark-face::before {
+  content:"";position:absolute;z-index:2;inset:-20%;pointer-events:none;
+  background:linear-gradient(112deg,transparent 39%,rgba(255,255,255,.16) 49%,rgba(255,255,255,.012) 56%,transparent 61%);
+  transform:translateX(-100%);
+  animation:op-shine 1.2s cubic-bezier(.23,.7,.3,1) .72s both;
+}
+#opening-screen .opening-logo {
+  position:relative;z-index:3;display:block;
+  width:62%;height:62%;object-fit:contain;
+  filter:drop-shadow(0 0 16px rgba(255,24,54,.48));
+  animation:op-logo-ignite .85s cubic-bezier(.16,.84,.26,1) .56s both;
+}
+#opening-screen .opening-mark-pin {display:none;}
+#opening-screen .opening-titles {
+  display:flex;flex-direction:column;align-items:center;width:100%;
+  margin-top:clamp(-6px,-.6vh,3px);
+}
+#opening-screen .opening-title {
+  display:flex;flex-direction:column;align-items:center;
+  width:100%;margin:14px 0 0;line-height:1.02;
+  font-size:clamp(38px,5vw,66px);font-weight:860;letter-spacing:-.058em;
+  text-wrap:balance;
+}
+#opening-screen .opening-title-line {
+  display:block;opacity:0;transform:translateY(26px);
+  animation:op-title-reveal .75s cubic-bezier(.16,.86,.24,1) 1.0s both;
+  color:var(--op-ink);
+  text-shadow:0 1px 0 rgba(255,255,255,.75), 0 12px 26px rgba(17,16,25,.08);
+}
+#opening-screen .opening-title-line--accent {
+  margin-top:.09em;
+  display:block;
+  color:#EC1738;
+  font-size:1.07em;font-weight:880;letter-spacing:-.048em;
+  text-shadow:0 0 28px rgba(236,15,48,.13);
+  animation-delay:1.22s;
+}
+#opening-screen .opening-progress {
+  position:absolute;left:-9999px;top:auto;width:1px;height:1px;overflow:hidden;
+  opacity:0;pointer-events:none;
+}
+#opening-screen .opening-bar-wrap {
+  position:relative;overflow:hidden;width:100%;height:4px;
+  background:rgba(44,42,52,.10);border:0;border-radius:999px;
+}
+#opening-screen .opening-bar {
+  display:block;height:100%;width:100%;border-radius:999px;
+  background:linear-gradient(90deg,#9F172B 0%,#F20B35 47%,#FF6D82 100%);
+  box-shadow:none;
+  transform-origin:left;transform:scaleX(0);
+  animation:op-progress 1.05s cubic-bezier(.24,.7,.25,1) 1.62s both;
+}
+#opening-screen.is-ready .opening-bar {box-shadow:none;}
+@keyframes op-fade-in {from{opacity:0}to{opacity:1}}
+@keyframes op-grid-arrive {from{opacity:0;transform:translateY(10px)}to{opacity:.88;transform:translateY(0)}}
+@keyframes op-grid-drift {from{background-position:0 0}to{background-position:60px 60px}}
+@keyframes op-floor-drift {from{background-position:0 0}to{background-position:72px 72px}}
+@keyframes op-scan-pass {0%{opacity:0;transform:translate3d(-120vw,0,0) skew(-17deg)}15%{opacity:.58}68%{opacity:.66}100%{opacity:0;transform:translate3d(150vw,0,0) skew(-17deg)}}
+@keyframes op-reveal-up {from{opacity:0;transform:translateY(17px)}to{opacity:1;transform:translateY(0)}}
+@keyframes op-mark-arrive {from{opacity:0;transform:scale(.68) rotate(-12deg);filter:blur(8px)}to{opacity:1;transform:scale(1) rotate(0);filter:blur(0)}}
+@keyframes op-halo-pulse {from{transform:scale(.92);opacity:.44}to{transform:scale(1.10);opacity:.82}}
+@keyframes op-orbit-rotate {to{transform:rotate(360deg)}}
+@keyframes op-orbit-rotate-reverse {to{transform:rotate(-360deg)}}
+@keyframes op-logo-ignite {from{opacity:0;transform:scale(.72);filter:brightness(2) blur(7px)}to{opacity:1;transform:scale(1);filter:drop-shadow(0 0 16px rgba(255,24,54,.48))}}
+@keyframes op-shine {from{transform:translateX(-100%)}to{transform:translateX(160%)}}
+@keyframes op-title-reveal {from{opacity:0;transform:translateY(26px);filter:blur(8px)}to{opacity:1;transform:translateY(0);filter:blur(0)}}
+@keyframes op-progress {0%{transform:scaleX(0)}50%{transform:scaleX(.56)}88%{transform:scaleX(.85)}100%{transform:scaleX(1)}}
+@media(max-width:600px){
+  #opening-screen .opening-stage{width:100%;padding:16px 16px 28px;}
+  #opening-screen .opening-mark{width:clamp(194px,52vw,250px);height:clamp(194px,52vw,250px);margin-top:2px;}
+  #opening-screen .opening-overline{font-size:10px;letter-spacing:.22em;gap:10px;}
+  #opening-screen .opening-overline::before,#opening-screen .opening-overline::after{width:23px;}
+  #opening-screen .opening-title{font-size:clamp(29px,7.7vw,44px);margin-top:11px;letter-spacing:-.055em;}
+  #opening-screen .opening-title-line--accent{font-size:1.06em;}
+  #opening-screen .opening-grid-floor{inset:48% -65% -35%;}
+}
+@media(max-height:680px){
+  #opening-screen .opening-mark{width:clamp(170px,31vh,252px);height:clamp(170px,31vh,252px);}
+  #opening-screen .opening-stage{padding-block:8px 19px;}
+}
+@media(max-height:540px){
+  #opening-screen .opening-mark{width:clamp(135px,27vh,175px);height:clamp(135px,27vh,175px);}
+  #opening-screen .opening-title{font-size:clamp(24px,5.2vh,34px);}
+  #opening-screen .opening-title-line--accent{font-size:1em;}
+}
+@media (prefers-reduced-motion: reduce){
+  #opening-screen *,#opening-screen *::before,#opening-screen *::after,
+  #opening-screen::before,#opening-screen::after{animation:none!important;transition:none!important;filter:none!important;}
+  #opening-screen .opening-mark,#opening-screen .opening-title-line,
+  #opening-screen .opening-progress,#opening-screen .opening-overline{opacity:1!important;transform:none!important;}
+  #opening-screen .opening-grid{opacity:.8!important;transform:none!important;}
+  #opening-screen .opening-bar{transform:scaleX(1)!important;}
+  #opening-screen .opening-beam,#opening-screen .opening-canvas{display:none;}
+  #opening-screen.is-leaving{opacity:0!important;}
+}
+</style>
+  <script>window.__teepBootStart = performance.now();</script>
+
+  <!-- Fontes -->
+  <!-- Fonte externa opcional, sem bloquear a abertura (fallback: fonte do sistema). -->
+  <link rel="preconnect" href="https://api.fontshare.com" crossorigin />
+  <link rel="stylesheet" href="https://api.fontshare.com/v2/css?f[]=satoshi@300,400,500,700&amp;display=swap" media="print" onload="this.media='all'" />
+
+  <!-- Ícones -->
+  <script src="./lucide.min.js?v=20261111-gmail-r5" defer></script>
+
+  <!-- Estilos -->
+  <!-- CSS completo, carregado em paralelo à primeira pintura da abertura. -->
+  <link id="app-styles" rel="preload" as="style" href="./style.css?v=20261111-opening-r10" />
+  <link rel="stylesheet" href="./style.css?v=20261111-opening-r10" media="print"
+        onload="this.media='all';document.documentElement.dataset.stylesReady='1';document.dispatchEvent(new Event('teep:styles-ready'))" />
+  <noscript><link rel="stylesheet" href="./style.css?v=20261111-opening-r10" /></noscript>
+</head>
+<body>
+
+<!-- OPENING SCREEN / R11: sem molduras, com grade clara e título limpo -->
+<div id="opening-screen" class="opening-screen" aria-hidden="true">
+  <div class="opening-grid" aria-hidden="true"></div>
+  <div class="opening-grid-floor" aria-hidden="true"></div>
+  <div class="opening-beam" aria-hidden="true"></div>
+  <canvas id="opening-canvas" class="opening-canvas" aria-hidden="true"></canvas>
+
+  <div class="opening-stage">
+    <div class="opening-overline">Facchini</div>
+
+    <div class="opening-mark" aria-hidden="true">
+      <svg class="opening-orbit-svg" viewBox="0 0 320 320" xmlns="http://www.w3.org/2000/svg">
+        <circle class="op-track" cx="160" cy="160" r="140" />
+        <circle class="op-track-inner" cx="160" cy="160" r="111" />
+        <circle class="op-dash" cx="160" cy="160" r="127" />
+        <circle class="op-arc" cx="160" cy="160" r="140" />
+        <circle class="op-arc-alt" cx="160" cy="160" r="111" />
+        </svg>
+      <div class="opening-mark-face">
+        <!-- Preserva o F vetorial da R7; o ICO homologado fica apenas na aba do navegador. -->
+        <img class="opening-logo" src="./favicon.svg?v=20261111-gmail-r5" width="112" height="112" alt="" decoding="async" />
+      </div>
+    </div>
+
+    <div class="opening-titles">
+      <h1 class="opening-title">
+        <span class="opening-title-line">Guia de Diagnóstico</span>
+        <span class="opening-title-line opening-title-line--accent">Teep</span>
+      </h1>
+    </div>
+
+    <div class="opening-progress" role="progressbar" aria-label="Carregando o Guia de Diagnóstico Teep" aria-valuemin="0" aria-valuemax="100" aria-valuetext="Carregando">
+      <div class="opening-bar-wrap" aria-hidden="true"><span class="opening-bar"></span></div>
+    </div>
+  </div>
+</div>
+<script>window.__teepOpeningSeenAt = performance.now();</script>
+
+  <!-- ═══════════════════════════════════════════
+       SKIP LINK — acessibilidade teclado
+  ════════════════════════════════════════════ -->
+  <a href="#main-content" class="skip-link">Ir para o conteúdo principal</a>
+
+  <!-- ═══════════════════════════════════════════
+       HEADER — topo fixo com logo, título e toggle tema
+  ════════════════════════════════════════════ -->
+  <header class="app-header" role="banner">
+
+    <!-- Logo + título funcionam como retorno ao estado inicial -->
+    <button
+      id="btn-home"
+      class="header-brand"
+      type="button"
+      aria-label="Voltar ao início do Guia de Diagnóstico Teep"
+      title="Voltar ao início"
+    >
+      <img class="header-logo" src="./favicon.svg?v=20261111-gmail-r5" width="48" height="48" alt="Facchini" />
+      <div class="header-title-group">
+        <span class="header-title">Guia de Diagnóstico Teep</span>
+        <span class="header-subtitle">Sistema Teep · Facchini Manufatura</span>
+      </div>
+    </button>
+
+    <!-- Ações do header -->
+    <div class="header-actions">
+
+      <!-- Botão reportar problema -->
+      <a
+        href="https://console.gotoresolve.com/helpdesk"
+        target="_blank"
+        rel="noopener noreferrer"
+        class="btn-report"
+        title="Abrir central de suporte"
+        aria-label="Reportar problema — abre a central de suporte em outra aba"
+      >
+        <i data-lucide="ticket"></i>
+        <span class="btn-report-label">Reportar</span>
+      </a>
+
+      <!-- Relógio com data -->
+      <span class="header-badge" id="total-badge" aria-live="polite"></span>
+
+     <!-- Botão atualizar sistema -->
+    <button class="btn-icon" id="btn-hard-refresh" aria-label="Atualizar sistema" title="Atualizar sistema e limpar dados locais">
+      <i data-lucide="refresh-cw"></i>
+    </button>
+
+    <!-- Toggle tema claro/escuro -->
+    <button class="btn-icon" data-theme-toggle aria-label="Alternar tema" title="Alternar tema claro / escuro">
+      <i data-lucide="sun"></i>
+    </button>
+
+    <!-- Botão tela cheia -->
+    <button class="btn-icon" id="btn-fullscreen" aria-label="Ativar tela cheia" title="Tela cheia">
+      <i data-lucide="maximize"></i>
+    </button>
+
+    </div>
+  </header>
+
+  <!-- ═══════════════════════════════════════════
+       BARRA DE PESQUISA — área principal de entrada
+       Inclui: campo texto, botão voz, filtros família
+  ════════════════════════════════════════════ -->
+  <section class="search-section" role="search" aria-label="Pesquisar problema">
+
+    <!-- Campo de pesquisa + botão voz -->
+    <div class="search-bar-wrapper">
+
+      <label for="search-input" class="sr-only">Pesquisar problema, sintoma ou palavra-chave</label>
+
+      <span class="search-icon" aria-hidden="true">
+        <i data-lucide="search"></i>
+      </span>
+
+      <input
+        id="search-input"
+        type="search"
+        class="search-input"
+        placeholder="Digite o problema, ex: tablet trava, CNC não abre, serial desconectado..."
+        autocomplete="off"
+        autocorrect="off"
+        autocapitalize="off"
+        spellcheck="false"
+        aria-label="Campo de pesquisa — aceita palavras parciais"
+        aria-describedby="search-hint"
+        aria-controls="results-list"
+        aria-autocomplete="list"
+      />
+
+      <!-- Botão limpar pesquisa (aparece quando há texto) -->
+      <button
+        id="btn-clear"
+        class="btn-icon btn-clear"
+        aria-label="Limpar pesquisa"
+        title="Limpar"
+        hidden
+      >
+        <i data-lucide="x"></i>
+      </button>
+
+            <!-- Separador visual -->
+      <div class="search-divider" aria-hidden="true"></div>
+
+      <!-- Status de voz — aparece à esquerda do microfone -->
+      <div id="voice-status" class="voice-status" role="status" aria-live="polite">
+        <span class="voice-pulse" aria-hidden="true"></span>
+        <span id="voice-status-text">Ouvindo...</span>
+      </div>
+
+      <!-- Botão de comando de voz -->
+      <button
+        id="btn-voice"
+        class="btn-icon btn-voice"
+        aria-label="Pesquisar por voz"
+        title="Clique e fale o problema"
+        aria-pressed="false"
+      >
+        <i data-lucide="mic"></i>
+      </button>
+
+    </div>
+
+    <!-- Dica de uso + histórico na mesma linha -->
+    <div class="search-meta-row">
+      <p id="search-hint" class="search-hint">
+        Pode digitar palavras parciais: <strong>ordem</strong>, <strong>tablet</strong>, <strong>cnc</strong>, <strong>serial</strong>
+        &nbsp;·&nbsp; Ou usar o microfone <i data-lucide="mic" style="display:inline-block;width:14px;height:14px;vertical-align:-2px"></i>
+      </p>
+
+      <!-- Histórico de buscas recentes -->
+      <div id="search-history" class="search-history" hidden>
+        <span class="search-history-label">Buscas recentes</span>
+        <div id="search-history-list" class="search-history-list"></div>
+      </div>
+    </div>
+
+  </section>
+
+  <!-- ═══════════════════════════════════════════
+       FILTROS RÁPIDOS — botões por Família
+       Gerados dinamicamente pelo JS a partir dos dados
+  ════════════════════════════════════════════ -->
+  <nav
+    class="filter-nav"
+    role="navigation"
+    aria-label="Filtrar por família"
+    id="filter-nav"
+  >
+    <!-- Botão "Todas" sempre fixo -->
+    <button
+      class="filter-chip active"
+      data-family="all"
+      aria-pressed="true"
+      aria-label="Mostrar todas as famílias"
+    >
+      <i data-lucide="layout-grid"></i>
+      Todas
+    </button>
+
+    <!-- Demais chips gerados pelo script.js (ver função renderFilterChips) -->
+  </nav>
+
+  <!-- ═══════════════════════════════════════════
+       CONTEÚDO PRINCIPAL
+  ════════════════════════════════════════════ -->
+  <main id="main-content" class="main-content">
+
+    <!-- ───────────────────────────────────────
+         COLUNA ESQUERDA — lista de resultados
+    ──────────────────────────────────────── -->
+    <section
+      class="results-panel"
+      aria-label="Resultados da pesquisa"
+    >
+
+      <!-- Cabeçalho da lista com contagem dinâmica -->
+      <div class="results-header">
+        <span id="results-count" class="results-count" aria-live="polite">
+          Mostrando problemas
+        </span>
+        <span class="results-sort-hint">Selecione um problema para saber o que fazer</span>
+      </div>
+
+      <!-- Lista de cards de problema -->
+      <ul
+        id="results-list"
+        class="results-list"
+        role="list"
+        aria-label="Lista de problemas identificados"
+      >
+        <!-- Cards gerados dinamicamente pelo script.js (ver função renderCards) -->
+
+        <!-- Estado de carregamento inicial (skeleton) -->
+        <li class="card-skeleton" aria-hidden="true">
+          <div class="skeleton skeleton-chip"></div>
+          <div class="skeleton skeleton-title"></div>
+          <div class="skeleton skeleton-text"></div>
+        </li>
+        <li class="card-skeleton" aria-hidden="true">
+          <div class="skeleton skeleton-chip"></div>
+          <div class="skeleton skeleton-title"></div>
+          <div class="skeleton skeleton-text"></div>
+        </li>
+        <li class="card-skeleton" aria-hidden="true">
+          <div class="skeleton skeleton-chip"></div>
+          <div class="skeleton skeleton-title"></div>
+          <div class="skeleton skeleton-text"></div>
+        </li>
+      </ul>
+
+      <!-- Estado vazio — nenhum resultado encontrado -->
+      <div id="empty-state" class="empty-state" hidden role="status" aria-live="polite">
+        <i data-lucide="search-x"></i>
+        <h3>Nenhum problema encontrado</h3>
+        <p>Tente palavras diferentes: <strong>tablet</strong>, <strong>cnc</strong>, <strong>integração</strong>, <strong>serial</strong>, <strong>usuário</strong></p>
+        <button class="btn-secondary" id="btn-reset-search">
+          <i data-lucide="rotate-ccw"></i>
+          Ver todos os problemas
+        </button>
+      </div>
+
+    </section>
+
+    <!-- ───────────────────────────────────────
+         COLUNA DIREITA — painel de detalhe do problema selecionado
+    ──────────────────────────────────────── -->
+    <aside
+      id="detail-panel"
+      class="detail-panel"
+      role="complementary"
+      aria-label="Detalhes do problema selecionado"
+      aria-live="polite"
+    >
+
+      <!-- Estado inicial — orientação antes da seleção -->
+      <div id="detail-empty" class="detail-empty">
+        <div class="detail-empty-content">
+
+          <span class="detail-empty-eyebrow">
+            <i data-lucide="route" aria-hidden="true"></i>
+            Orientações práticas para o chão de fábrica
+          </span>
+
+          <div class="detail-empty-icon" aria-hidden="true">
+            <i data-lucide="scan-search"></i>
+          </div>
+
+          <h2>Encontre o problema e siga as orientações</h2>
+
+          <p class="detail-empty-intro">
+            Digite o que aconteceu ou selecione um problema. Leia as possíveis causas
+            e siga as orientações na ordem indicada.
+          </p>
+
+          <div class="detail-empty-flow" role="list" aria-label="Como utilizar o guia">
+
+            <div class="detail-empty-step" role="listitem">
+              <span class="detail-empty-step-icon" aria-hidden="true">
+                <i data-lucide="search"></i>
+              </span>
+              <div class="detail-empty-step-content">
+                <strong>1. Encontre o problema</strong>
+                <span>Digite o que aconteceu ou escolha a categoria do problema.</span>
+              </div>
+            </div>
+
+            <div class="detail-empty-step" role="listitem">
+              <span class="detail-empty-step-icon" aria-hidden="true">
+                <i data-lucide="list-checks"></i>
+              </span>
+              <div class="detail-empty-step-content">
+                <strong>2. Confira as causas</strong>
+                <span>Leia as possíveis causas e siga as verificações na ordem indicada.</span>
+              </div>
+            </div>
+
+            <div class="detail-empty-step" role="listitem">
+              <span class="detail-empty-step-icon" aria-hidden="true">
+                <i data-lucide="camera"></i>
+              </span>
+              <div class="detail-empty-step-content">
+                <strong>3. Registre evidências</strong>
+                <span>Se for útil, adicione uma foto ou um vídeo do problema.</span>
+              </div>
+            </div>
+
+          </div>
+
+          <div class="detail-empty-note">
+            <i data-lucide="shield-check" aria-hidden="true"></i>
+            <span>
+              Antes de repetir apontamentos, alterar cadastros ou mexer em equipamentos,
+              confira a situação e guarde as informações disponíveis.
+            </span>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- Conteúdo de detalhe (oculto até seleção) -->
+      <div id="detail-content" class="detail-content" hidden>
+
+        <!-- Cabeçalho do detalhe -->
+        <div class="detail-header">
+
+          <!-- Chip da família -->
+          <span id="detail-family-chip" class="family-chip"></span>
+
+          <!-- Título do sub-problema -->
+          <h2 id="detail-title" class="detail-title"></h2>
+
+          <!-- Botão fechar (mobile) -->
+          <button
+            id="btn-close-detail"
+            class="btn-icon btn-close-detail"
+            aria-label="Fechar detalhe"
+            title="Fechar"
+          >
+            <i data-lucide="x"></i>
+          </button>
+
+        </div>
+
+        <!-- ───────────────────────────
+             SINTOMA — o que o operador vê
+        ──────────────────────────── -->
+        <div class="detail-block detail-block--sintoma">
+          <div class="detail-block-label">
+            <i data-lucide="alert-circle" aria-hidden="true"></i>
+            O que está acontecendo
+          </div>
+          <p id="detail-sintoma" class="detail-block-text"></p>
+        </div>
+
+        <!-- ───────────────────────────
+             DIAGNÓSTICO TÉCNICO
+        ──────────────────────────── -->
+        <div class="detail-block detail-block--diagnostico">
+          <div class="detail-block-label">
+            <i data-lucide="stethoscope" aria-hidden="true"></i>
+            Possíveis causas
+          </div>
+          <p id="detail-diagnostico" class="detail-block-text"></p>
+        </div>
+
+        <!-- ───────────────────────────
+             SOLUÇÕES — 3 passos
+        ──────────────────────────── -->
+        <div class="detail-solutions" aria-label="Soluções recomendadas">
+
+          <div class="solutions-label">
+            <i data-lucide="wrench" aria-hidden="true"></i>
+            O que fazer
+          </div>
+
+          <!-- Solução 1 — Operador -->
+          <div class="solution-card solution-card--1">
+            <div class="solution-step" aria-label="Passo 1">1</div>
+            <div class="solution-body">
+              <div class="solution-role">Operador — primeiro passo</div>
+              <p id="detail-s1" class="solution-text"></p>
+            </div>
+          </div>
+
+          <!-- Solução 2 — Operador -->
+          <div class="solution-card solution-card--2">
+            <div class="solution-step" aria-label="Passo 2">2</div>
+            <div class="solution-body">
+              <div class="solution-role">Operador — se continuar</div>
+              <p id="detail-s2" class="solution-text"></p>
+            </div>
+          </div>
+
+          <!-- Solução 3 — Técnico -->
+          <div class="solution-card solution-card--3">
+            <div class="solution-step solution-step--tech" aria-label="Passo 3 — técnico">
+              <i data-lucide="settings-2" aria-hidden="true"></i>
+            </div>
+            <div class="solution-body">
+              <div class="solution-role solution-role--tech">Suporte técnico — verificações</div>
+              <p id="detail-s3" class="solution-text"></p>
+            </div>
+          </div>
+
+        </div>
+
+<!-- ───────────────────────────
+     CONTEÚDO DE APOIO
+     Fotos e vídeos relacionados ao diagnóstico
+──────────────────────────── -->
+<section
+  id="detail-media-section"
+  class="detail-media-section"
+  aria-label="Conteúdo de apoio"
+  hidden
+>
+
+  <div class="detail-media-header">
+
+    <div>
+      <div class="detail-media-label">
+        <i data-lucide="images" aria-hidden="true"></i>
+        Conteúdo de apoio
+      </div>
+
+      <p class="detail-media-helper">
+        Fotos e vídeos relacionados a este problema.
+      </p>
+    </div>
+
+    <span
+      id="detail-media-count"
+      class="detail-media-count"
+      aria-live="polite"
+    ></span>
+
+  </div>
+
+  <!-- Ações disponíveis para qualquer usuário -->
+  <div id="detail-media-actions" class="detail-media-actions">
+
+    <!-- Galeria / armazenamento: permite escolher mídias existentes -->
+    <input
+      id="media-file-input"
+      type="file"
+      accept="image/*,video/*"
+      multiple
+      hidden
+    />
+
+    <!-- Captura direta de fotografia em dispositivos móveis -->
+    <input
+      id="media-camera-photo-input"
+      type="file"
+      accept="image/*"
+      capture="environment"
+      hidden
+    />
+
+    <!-- Captura direta de vídeo em dispositivos móveis -->
+    <input
+      id="media-camera-video-input"
+      type="file"
+      accept="video/*"
+      capture="environment"
+      hidden
+    />
+
+    <button
+      id="btn-add-media"
+      class="btn-add-media"
+      type="button"
+    >
+      <i data-lucide="plus" aria-hidden="true"></i>
+      Adicionar foto ou vídeo
+    </button>
+
+  </div>
+
+  <div
+    id="detail-media-list"
+    class="detail-media-list"
+    aria-live="polite"
+  ></div>
+
+</section>
+
+      </div>
+      <!-- /detail-content -->
+
+    </aside>
+    <!-- /detail-panel -->
+
+  </main>
+  <!-- /main-content -->
+
+<!-- ═══════════════════════════════════════════
+     ORIGEM DA FOTO / VÍDEO
+════════════════════════════════════════════ -->
+<div
+  id="media-source-modal"
+  class="media-source-modal"
+  role="dialog"
+  aria-modal="true"
+  aria-labelledby="media-source-title"
+  aria-describedby="media-source-description"
+  hidden
+>
+  <div
+    id="media-source-backdrop"
+    class="media-source-backdrop"
+    aria-hidden="true"
+  ></div>
+
+  <div class="media-source-dialog">
+
+    <header class="media-source-header">
+      <div class="media-source-heading">
+        <span class="media-source-eyebrow">Conteúdo de apoio</span>
+        <h2 id="media-source-title">Adicionar foto ou vídeo</h2>
+        <p id="media-source-description">Escolha de onde deseja adicionar a foto ou o vídeo.</p>
+      </div>
+
+      <button
+        id="btn-close-media-source"
+        class="media-source-close"
+        type="button"
+        aria-label="Fechar seleção de mídia"
+        title="Fechar"
+      >
+        <i data-lucide="x" aria-hidden="true"></i>
+      </button>
+    </header>
+
+    <div class="media-source-body">
+
+      <button id="btn-media-gallery" class="media-source-option" type="button">
+        <span class="media-source-option-icon" aria-hidden="true">
+          <i data-lucide="images"></i>
+        </span>
+        <span class="media-source-option-content">
+          <strong>Galeria do dispositivo</strong>
+          <span>Selecione uma ou várias fotos e vídeos já salvos no tablet.</span>
+        </span>
+        <i class="media-source-option-arrow" data-lucide="chevron-right" aria-hidden="true"></i>
+      </button>
+
+      <button id="btn-media-camera-photo" class="media-source-option" type="button">
+        <span class="media-source-option-icon" aria-hidden="true">
+          <i data-lucide="camera"></i>
+        </span>
+        <span class="media-source-option-content">
+          <strong>Tirar uma foto</strong>
+          <span>Abra a câmera do tablet e registre uma nova imagem.</span>
+        </span>
+        <i class="media-source-option-arrow" data-lucide="chevron-right" aria-hidden="true"></i>
+      </button>
+
+      <button id="btn-media-camera-video" class="media-source-option" type="button">
+        <span class="media-source-option-icon" aria-hidden="true">
+          <i data-lucide="video"></i>
+        </span>
+        <span class="media-source-option-content">
+          <strong>Gravar um vídeo</strong>
+          <span>Abra a câmera do tablet para registrar um novo vídeo da ocorrência.</span>
+        </span>
+        <i class="media-source-option-arrow" data-lucide="chevron-right" aria-hidden="true"></i>
+      </button>
+
+    </div>
+
+    <footer class="media-source-footer">
+      Fotos e vídeos adicionados ficam vinculados ao diagnóstico atualmente selecionado.
+    </footer>
+
+  </div>
+</div>
+
+
+<!-- ═══════════════════════════════════════════
+     CENTRAL DE COMENTÁRIOS E SUGESTÕES
+════════════════════════════════════════════ -->
+
+<button
+  id="btn-feedback"
+  class="feedback-trigger"
+  type="button"
+  aria-label="Abrir comentários e sugestões"
+  title="Comentários e sugestões"
+>
+  <i data-lucide="message-square-plus" aria-hidden="true"></i>
+
+  <span
+    id="feedback-trigger-badge"
+    class="feedback-trigger-badge"
+    hidden
+  >0</span>
+</button>
+
+<div
+  id="feedback-center"
+  class="feedback-center"
+  role="dialog"
+  aria-modal="true"
+  aria-labelledby="feedback-center-title"
+  hidden
+>
+  <div
+    id="feedback-backdrop"
+    class="feedback-backdrop"
+    aria-hidden="true"
+  ></div>
+
+  <div class="feedback-dialog">
+
+    <header class="feedback-header">
+      <div>
+        <span class="feedback-eyebrow">Colabore com o guia</span>
+        <h2 id="feedback-center-title" class="feedback-title">
+          Comentários e sugestões
+        </h2>
+      </div>
+
+      <button
+        id="btn-close-feedback"
+        class="feedback-close"
+        type="button"
+        aria-label="Fechar comentários e sugestões"
+      >
+        <i data-lucide="x" aria-hidden="true"></i>
+      </button>
+    </header>
+
+    <div class="feedback-body">
+
+  <!-- COLUNA 1 — CADASTRO -->
+  <section class="feedback-register-column">
+    <div class="feedback-column-header">
+      <span class="feedback-history-label">Novo registro</span>
+      <h3>Cadastrar relato</h3>
+    </div>
+
+    <form id="feedback-form" class="feedback-form">
+
+      <div
+        id="feedback-context"
+        class="feedback-context"
+        hidden
+      >
+        <i data-lucide="link-2" aria-hidden="true"></i>
+
+        <div>
+          <span>Relacionado ao diagnóstico</span>
+          <strong id="feedback-context-title"></strong>
+        </div>
+      </div>
+
+      <div class="feedback-form-grid">
+        <label class="feedback-field">
+          <span>Tipo</span>
+
+          <select id="feedback-type" required>
+            <option value="comentario">Comentário</option>
+            <option value="sugestao">Sugestão</option>
+            <option value="problema">Problema encontrado</option>
+            <option value="melhoria">Ideia de melhoria</option>
+          </select>
+        </label>
+
+        <div class="feedback-field">
+          <label class="feedback-field-label" for="feedback-author">
+            Nome ou matrícula
+          </label>
+
+          <div class="feedback-voice-control">
+            <input
+              id="feedback-author"
+              type="text"
+              maxlength="80"
+              placeholder="Opcional"
+            />
+
+            <button
+              class="feedback-voice-button"
+              type="button"
+              data-feedback-voice-target="feedback-author"
+              aria-label="Preencher Nome ou matrícula por voz"
+              aria-pressed="false"
+              title="Preencher por voz"
+            >
+              <i data-lucide="mic" aria-hidden="true"></i>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="feedback-field">
+        <label class="feedback-field-label" for="feedback-subject">
+          Título
+        </label>
+
+        <div class="feedback-voice-control">
+          <input
+            id="feedback-subject"
+            type="text"
+            maxlength="120"
+            placeholder="Resuma o assunto"
+            required
+          />
+
+          <button
+            class="feedback-voice-button"
+            type="button"
+            data-feedback-voice-target="feedback-subject"
+            aria-label="Preencher Título por voz"
+            aria-pressed="false"
+            title="Preencher por voz"
+          >
+            <i data-lucide="mic" aria-hidden="true"></i>
+          </button>
+        </div>
+      </div>
+
+      <div class="feedback-field">
+        <label class="feedback-field-label" for="feedback-message">
+          Relato
+        </label>
+
+        <div class="feedback-voice-control feedback-voice-control--textarea">
+          <textarea
+            id="feedback-message"
+            rows="4"
+            maxlength="2000"
+            placeholder="Descreva a dúvida, problema, sugestão ou melhoria..."
+            required
+          ></textarea>
+
+          <button
+            class="feedback-voice-button feedback-voice-button--textarea"
+            type="button"
+            data-feedback-voice-target="feedback-message"
+            aria-label="Preencher Relato por voz"
+            aria-pressed="false"
+            title="Preencher por voz"
+          >
+            <i data-lucide="mic" aria-hidden="true"></i>
+          </button>
+        </div>
+      </div>
+
+      <div class="feedback-form-actions">
+        <button
+          id="btn-submit-feedback"
+          class="feedback-submit"
+          type="submit"
+        >
+          <i data-lucide="send" aria-hidden="true"></i>
+          Enviar relato
+        </button>
+      </div>
+
+    </form>
+  </section>
+
+  <!-- COLUNA 2 — FILTROS -->
+  <section class="feedback-filter-column">
+    <div class="feedback-column-header">
+      <span class="feedback-history-label">Consulta</span>
+      <h3>Filtrar relatos</h3>
+    </div>
+
+    <div class="feedback-filters">
+
+      <label class="feedback-filter-search">
+        <span>Pesquisar relatos</span>
+
+        <div class="feedback-filter-search-control">
+          <i data-lucide="search" aria-hidden="true"></i>
+
+          <input
+            id="feedback-search"
+            type="search"
+            placeholder="Título, relato, autor..."
+            autocomplete="off"
+          />
+        </div>
+      </label>
+
+      <div class="feedback-filter-grid">
+
+        <label class="feedback-filter-field">
+          <span>Status</span>
+
+          <select id="feedback-status-filter">
+            <option value="todos">Todos</option>
+            <option value="pendentes">Pendentes</option>
+            <option value="novo">Novo</option>
+            <option value="em_analise">Em análise</option>
+            <option value="respondido">Respondido</option>
+            <option value="resolvido">Resolvido</option>
+          </select>
+        </label>
+
+        <label class="feedback-filter-field">
+          <span>Tipo</span>
+
+          <select id="feedback-type-filter">
+            <option value="todos">Todos</option>
+            <option value="comentario">Comentário</option>
+            <option value="sugestao">Sugestão</option>
+            <option value="problema">Problema encontrado</option>
+            <option value="melhoria">Ideia de melhoria</option>
+          </select>
+        </label>
+
+        <label class="feedback-filter-field">
+          <span>Ordenar</span>
+
+          <select id="feedback-sort">
+            <option value="prioridade">Prioridade de tratativa</option>
+            <option value="recentes">Mais recentes</option>
+            <option value="antigos">Mais antigos</option>
+          </select>
+        </label>
+
+      </div>
+
+      <div class="feedback-filter-footer">
+        <span
+          id="feedback-filter-summary"
+          class="feedback-filter-summary"
+        >
+          Exibindo todos os relatos
+        </span>
+
+        <button
+          id="btn-clear-feedback-filters"
+          class="feedback-filter-clear"
+          type="button"
+        >
+          <i data-lucide="rotate-ccw" aria-hidden="true"></i>
+          Limpar filtros
+        </button>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- COLUNA 3 — RELATOS -->
+  <section
+    class="feedback-history"
+    aria-label="Histórico de relatos"
+  >
+    <div class="feedback-history-header">
+      <div>
+        <span class="feedback-history-label">Histórico</span>
+        <h3>Relatos cadastrados</h3>
+      </div>
+
+      <span
+        id="feedback-count"
+        class="feedback-count"
+      >
+        0 relatos
+      </span>
+    </div>
+
+    <div
+      id="feedback-list"
+      class="feedback-list"
+      aria-live="polite"
+    ></div>
+  </section>
+
+</div>
+
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════
+     CONFIRMAÇÃO DE EXCLUSÃO DE RELATO
+════════════════════════════════════════════ -->
+<div
+  id="feedback-delete-confirm"
+  class="feedback-delete-confirm"
+  role="dialog"
+  aria-modal="true"
+  aria-labelledby="feedback-delete-title"
+  aria-describedby="feedback-delete-message"
+  hidden
+>
+  <div
+    id="feedback-delete-backdrop"
+    class="feedback-delete-backdrop"
+    aria-hidden="true"
+  ></div>
+
+  <div class="feedback-delete-dialog">
+    <div class="feedback-delete-icon" aria-hidden="true">
+      <i data-lucide="triangle-alert"></i>
+    </div>
+
+    <div class="feedback-delete-content">
+      <span class="feedback-delete-eyebrow">Atenção</span>
+
+      <h2 id="feedback-delete-title" class="feedback-delete-title">
+        Deseja realmente excluir este relato?
+      </h2>
+
+      <p
+        id="feedback-delete-message"
+        class="feedback-delete-message"
+      ></p>
+
+      <p class="feedback-delete-warning">
+        O relato, suas respostas e observações serão removidos permanentemente.
+      </p>
+    </div>
+
+    <div class="feedback-delete-actions">
+      <button
+        id="btn-cancel-feedback-delete"
+        class="feedback-delete-cancel"
+        type="button"
+      >
+        Cancelar
+      </button>
+
+      <button
+        id="btn-confirm-feedback-delete"
+        class="feedback-delete-confirm-button"
+        type="button"
+      >
+        <i data-lucide="trash-2" aria-hidden="true"></i>
+        Sim, excluir
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════
+     AJUDA RÁPIDA — orientação em caso de dúvida
+════════════════════════════════════════════ -->
+<div id="help-widget" class="help-widget">
+
+  <!-- Botão flutuante -->
+  <button
+    id="btn-help"
+    class="help-trigger"
+    type="button"
+    aria-label="Orientação em caso de dúvidas"
+    aria-controls="help-panel"
+    aria-expanded="false"
+    title="Precisa de ajuda?"
+  >
+    <i data-lucide="circle-help" aria-hidden="true"></i>
+  </button>
+
+  <!-- Caixa de orientação -->
+  <aside
+    id="help-panel"
+    class="help-panel"
+    aria-labelledby="help-title"
+    hidden
+  >
+
+    <div class="help-panel-header">
+
+      <div class="help-panel-heading">
+        <span class="help-panel-icon" aria-hidden="true">
+          <i data-lucide="message-circle-question"></i>
+        </span>
+
+        <div>
+          <span class="help-panel-eyebrow">Orientação</span>
+          <h2 id="help-title" class="help-panel-title">
+            Ficou com dúvida?
+          </h2>
+        </div>
+      </div>
+
+      <button
+        id="btn-close-help"
+        class="help-close"
+        type="button"
+        aria-label="Fechar orientação"
+        title="Fechar"
+      >
+        <i data-lucide="x" aria-hidden="true"></i>
+      </button>
+
+    </div>
+
+    <div class="help-panel-content">
+
+      <p class="help-panel-message">
+        Em caso de dúvida, não prossiga com uma alteração sem orientação.
+        Procure seu <strong>superior imediato</strong> ou o
+        <strong>ponto focal do setor</strong> antes de continuar.
+      </p>
+
+      <div class="help-panel-warning">
+        <i data-lucide="shield-alert" aria-hidden="true"></i>
+
+        <p>
+          Se não houver segurança sobre a tratativa, evite alterar cadastros,
+          repetir apontamentos, reenviar integrações ou intervir em equipamentos
+          sem orientação.
+        </p>
+      </div>
+
+      <section class="help-panel-contact" aria-label="Contato do desenvolvedor">
+        <div class="help-panel-contact-heading">
+          <i data-lucide="mail" aria-hidden="true"></i>
+          <span>Contato do desenvolvedor</span>
+        </div>
+        <strong class="help-panel-contact-name">Pedro Cicilini de Nadai</strong>
+        <span class="help-panel-contact-area">Engenharia de Processos</span>
+        <a class="help-panel-contact-email" href="https://mail.google.com/mail/?view=cm&amp;fs=1&amp;to=pcicilini%40facchini.com.br&amp;su=D%C3%BAvida%20-%20Guia%20de%20Diagn%C3%B3stico%20Teep" target="_blank" rel="noopener noreferrer" title="Escrever para o desenvolvedor no Gmail" aria-label="Abrir Gmail para enviar e-mail a Pedro Cicilini de Nadai">pcicilini@facchini.com.br</a>
+      </section>
+
+    </div>
+
+  </aside>
+
+</div>
+
+<!-- ═══════════════════════════════════════════
+     VISUALIZADOR DE MÍDIA
+     Fotos e vídeos dos diagnósticos
+════════════════════════════════════════════ -->
+<div
+  id="media-viewer"
+  class="media-viewer"
+  role="dialog"
+  aria-modal="true"
+  aria-labelledby="media-viewer-title"
+  hidden
+>
+
+  <div
+    id="media-viewer-backdrop"
+    class="media-viewer-backdrop"
+    aria-hidden="true"
+  ></div>
+
+  <div class="media-viewer-dialog">
+
+    <div class="media-viewer-header">
+
+      <div class="media-viewer-heading">
+
+        <span
+          id="media-viewer-type"
+          class="media-viewer-type"
+        >
+          Conteúdo de apoio
+        </span>
+
+        <h2
+          id="media-viewer-title"
+          class="media-viewer-title"
+        ></h2>
+
+      </div>
+
+      <button
+        id="btn-close-media-viewer"
+        class="media-viewer-close"
+        type="button"
+        aria-label="Fechar conteúdo de apoio"
+        title="Fechar"
+      >
+        <i data-lucide="x" aria-hidden="true"></i>
+      </button>
+
+    </div>
+
+    <div
+      id="media-viewer-body"
+      class="media-viewer-body"
+    ></div>
+
+    <div class="media-viewer-footer">
+
+      <div
+        id="media-viewer-context"
+        class="media-viewer-context"
+        hidden
+      ></div>
+
+      <p
+        id="media-viewer-description"
+        class="media-viewer-description"
+        hidden
+      ></p>
+
+    </div>
+
+  </div>
+
+</div>
+
+<!-- ═══════════════════════════════════════════
+     CONFIRMAÇÃO DE EXCLUSÃO DE MÍDIA
+════════════════════════════════════════════ -->
+<div
+  id="media-delete-confirm"
+  class="media-delete-confirm"
+  role="dialog"
+  aria-modal="true"
+  aria-labelledby="media-delete-title"
+  aria-describedby="media-delete-message"
+  hidden
+>
+  <div
+    id="media-delete-backdrop"
+    class="media-delete-backdrop"
+    aria-hidden="true"
+  ></div>
+
+  <div class="media-delete-dialog">
+    <div class="media-delete-icon" aria-hidden="true">
+      <i data-lucide="triangle-alert"></i>
+    </div>
+
+    <div class="media-delete-content">
+      <span class="media-delete-eyebrow">Atenção</span>
+
+      <h2
+        id="media-delete-title"
+        class="media-delete-title"
+      >
+        Deseja excluir esta foto ou vídeo?
+      </h2>
+
+      <p
+        id="media-delete-message"
+        class="media-delete-message"
+      ></p>
+
+      <p class="media-delete-warning">
+        A foto ou vídeo será removido permanentemente deste diagnóstico
+        neste dispositivo.
+      </p>
+    </div>
+
+    <div class="media-delete-actions">
+      <button
+        id="btn-cancel-media-delete"
+        class="btn-media-delete-cancel"
+        type="button"
+      >
+        Cancelar
+      </button>
+
+      <button
+        id="btn-confirm-media-delete"
+        class="btn-media-delete-confirm"
+        type="button"
+      >
+        <i data-lucide="trash-2" aria-hidden="true"></i>
+        Sim, excluir
+      </button>
+    </div>
+  </div>
+</div>
+
+  <!-- ═══════════════════════════════════════════
+       TOAST — notificação de feedback (voz, etc.)
+  ════════════════════════════════════════════ -->
+  <div
+    id="toast"
+    class="toast"
+    role="alert"
+    aria-live="assertive"
+    aria-atomic="true"
+    hidden
+  ></div>
+
+  <!-- ═══════════════════════════════════════════
+  SCRIPTS — JS principal
+  ════════════════════════════════════════════ -->
+  <script src="./script.js?v=20261111-cinematic-r8" defer></script>
+
+  <!-- Registra Service Worker -->
+  <script>
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', async () => {
+      try {
+        await navigator.serviceWorker.register('./sw.js?v=20261111-gmail-r5', {
+          scope: './',
+          updateViaCache: 'none'
+        });
+      } catch (error) {
+        console.error('[PWA] Falha ao registrar Service Worker:', error);
+      }
+    });
+  }
+</script>
+
+</body>
+</html>

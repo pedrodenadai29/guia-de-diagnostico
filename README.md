@@ -1,31 +1,51 @@
-# Guia de Diagnóstico
+# Guia de Diagnóstico TEEP
 
-## Objetivo
+**Baseline recebida:** build `20261111-opening-r11` · Service Worker `teep-v2026-11-11-r5`
 
-Projeto de manual digital para apoiar colaboradores na identificação e na consulta de orientações para solucionar falhas e problemas operacionais.
+Aplicação web progressiva (PWA) para apoiar a consulta de orientações de diagnóstico e solução de problemas operacionais relacionados ao TEEP no chão de fábrica. O conteúdo é organizado em **27 diagnósticos distribuídos em 8 famílias**, com prioridade de uso em tablets e dispositivos móveis.
 
-A experiência foi concebida com prioridade para dispositivos móveis, especialmente tablets utilizados no trabalho diário. O objetivo é permitir que o colaborador consulte o conteúdo de diagnóstico diretamente no local de execução da atividade.
+## Funcionalidades
 
-## Escopo inicial
+- Catálogo de diagnósticos e fluxos de orientação incorporado ao frontend.
+- Navegação por famílias e cartões de diagnóstico.
+- Busca avançada por fragmentos e sinônimos, com classificação dos resultados.
+- Reconhecimento de voz por meio da Web Speech API, quando suportado pelo navegador.
+- Tema claro/escuro.
+- Interface responsiva para desktop, tablets e celulares.
+- PWA com manifesto e Service Worker para cache do app shell e recursos acessados.
+- Atualização controlada do Service Worker e limpeza dos caches da aplicação.
 
-- Centralizar orientações de diagnóstico em um único ambiente.
-- Facilitar a consulta em tablets e dispositivos móveis.
-- Organizar o conteúdo para apoiar a identificação de problemas e a busca por orientações de solução.
+## Tecnologias
 
-Esse escopo descreve a finalidade do produto; não significa que as telas, categorias ou procedimentos já estejam implementados.
+- HTML5, CSS3 e JavaScript.
+- Service Worker, Cache API e Web App Manifest.
+- Web Speech API para reconhecimento de voz.
+- Lucide, distribuído localmente em `lucide.min.js`.
 
-## Tecnologias previstas
+## Executar localmente
 
-A descrição inicial indica uma aplicação web baseada em HTML, CSS e JavaScript. A implementação ainda não está presente nesta branch.
+1. Extraia o repositório preservando os diretórios.
+2. Em Windows, execute `iniciar-servidor-facchini-multissistemas.bat`.
+3. Acesse o endereço local apresentado pelo inicializador.
 
-## Estado do repositório
+Para testar instalação PWA e Service Worker, utilize `localhost` ou HTTPS. A abertura direta por `file://` não oferece o contexto seguro necessário para todos os recursos do navegador.
 
-`main` contém atualmente apenas este `README.md`. Não há código-fonte, conteúdo de diagnóstico, APIs, banco de dados, testes ou configuração de publicação versionados. Assim, não há instruções de instalação ou execução comprováveis nesta versão.
+## Estrutura principal
 
-## Próximas definições para a implementação
+| Arquivo | Responsabilidade |
+| --- | --- |
+| `index.html` | Estrutura da aplicação e inicialização. |
+| `style.css` | Identidade visual, temas e responsividade. |
+| `script.js` | Catálogo de diagnósticos, busca, filtros e interações. |
+| `sw.js` | Cache do app shell, cache de runtime e ciclo de vida da PWA. |
+| `manifest.json` | Metadados de instalação da PWA. |
+| `lucide.min.js` | Biblioteca local de ícones. |
+| `iniciar-servidor-facchini-multissistemas.bat` | Inicialização local no Windows. |
 
-- Definir a estrutura de categorias, falhas e procedimentos de diagnóstico.
-- Estabelecer responsáveis pela criação, revisão e atualização do conteúdo.
-- Definir como serão pesquisados os sintomas e as orientações.
-- Planejar o comportamento responsivo para tablets e celulares.
-- Versionar os arquivos da aplicação e documentar os testes de navegação, leitura e acessibilidade.
+## Arquitetura e limites
+
+O catálogo de diagnósticos está definido no frontend. Não foi identificado backend ou banco de dados dedicado nos arquivos desta baseline. O cache do Service Worker melhora a disponibilidade dos recursos já armazenados, mas não substitui sincronização de dados ou um serviço de backend.
+
+O reconhecimento de voz depende do suporte do navegador, das permissões do dispositivo e, conforme a implementação do navegador, de conectividade. As orientações são apoio à investigação; atividades elétricas, mecânicas, de rede ou de manutenção devem seguir os procedimentos e as autorizações das equipes responsáveis.
+
+Consulte [PROJECT_CONTEXT.md](PROJECT_CONTEXT.md) para o mapa técnico e [CHANGELOG.md](CHANGELOG.md) para a rastreabilidade desta importação.
