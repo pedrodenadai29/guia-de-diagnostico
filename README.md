@@ -1,6 +1,8 @@
 # Guia de Diagnóstico Industrial
 
-**Visibilidade:** pública · **Branch principal:** `main` · **Catálogo:** dados sintéticos
+**Demonstração:** PWA local com catálogo sintético.
+
+**Validações:** [GitHub Actions](https://github.com/pedrodenadai29/guia-de-diagnostico/actions)
 
 ## Visão geral
 
