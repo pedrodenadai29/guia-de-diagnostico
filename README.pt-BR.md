@@ -2,7 +2,7 @@
 
 **Demonstração:** PWA local com catálogo sintético.
 
-**Validações:** [GitHub Actions](https://github.com/pedrodenadai29/guia-de-diagnostico/actions)
+**Validações:** [GitHub Actions](https://github.com/pedrodenadai29/industrial-troubleshooting-guide/actions)
 
 ## Visão geral
 
