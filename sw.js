@@ -8,7 +8,7 @@ Compatível com:
 - retorno CACHES_CLEARED para recarga controlada
 ═══════════════════════════════════════════════════════════════ */
 
-const SW_VERSION = 'guia-v1';
+const SW_VERSION = 'guia-v2';
 const STATIC_CACHE = `${SW_VERSION}-static`;
 const RUNTIME_CACHE = `${SW_VERSION}-runtime`;
 
@@ -17,6 +17,9 @@ const APP_SHELL = [
   './index.html',
   './style.css',
   './script.js',
+  './lucide.min.js',
+  './manifest.json',
+  './favicon.svg',
   './sw.js'
 ];
 
@@ -48,6 +51,15 @@ function isAssetRequest(request) {
     url.pathname.endsWith('.woff') ||
     url.pathname.endsWith('.woff2')
   );
+}
+
+async function storeResponse(cache, request, response) {
+  // A falha de cache (por exemplo, quota) não invalida uma resposta de rede.
+  try {
+    await cache.put(request, response.clone());
+  } catch (error) {
+    console.warn('Não foi possível atualizar o cache do guia.', error);
+  }
 }
 
 async function clearAllCaches() {
@@ -141,7 +153,7 @@ self.addEventListener('fetch', (event) => {
         const network = fetch(request).then(async (response) => {
           if (response && response.ok) {
             const cache = await caches.open(RUNTIME_CACHE);
-            await cache.put(request, response.clone());
+            await storeResponse(cache, request, response);
           }
           return response;
         }).catch(() => null);
@@ -174,23 +186,23 @@ self.addEventListener('fetch', (event) => {
         const cached = await cache.match(request);
 
         const networkPromise = fetch(request)
-          .then((response) => {
+          .then(async (response) => {
             if (response && response.ok) {
-              cache.put(request, response.clone());
+              await storeResponse(cache, request, response);
             }
             return response;
           })
           .catch(() => null);
 
         if (cached) {
-          networkPromise.catch(() => null);
+          event.waitUntil(networkPromise);
           return cached;
         }
 
         const fresh = await networkPromise;
         if (fresh) return fresh;
 
-        return caches.match(request);
+        return (await caches.match(request)) || Response.error();
       })()
     );
     return;
@@ -206,7 +218,7 @@ self.addEventListener('fetch', (event) => {
         const cache = await caches.open(RUNTIME_CACHE);
 
         if (fresh && fresh.ok) {
-          cache.put(request, fresh.clone());
+          await storeResponse(cache, request, fresh);
         }
 
         return fresh;
